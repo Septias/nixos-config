@@ -7,29 +7,22 @@
         button-variant = "basic";
         layout = [
           {
-            center = ["clock"];
-            left = ["media"];
             monitor = "*";
-            right = [
-              "battery"
-              "bluetooth"
-              "network"
-              "microphone"
-              "volume"
-            ];
             show = false;
           }
           {
+            monitor = "eDP-1";
             center = [
               "clock"
               "notifications"
             ];
             left = [
-              "cava"
+              "hyprland-workspaces"
+              "netstat"
               "volume"
               "battery"
+              "idle-inhibit"
             ];
-            monitor = "eDP-1";
             right = [
               "bluetooth"
               "network"
