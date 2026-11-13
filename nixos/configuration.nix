@@ -211,7 +211,7 @@
   networking = {
     firewall.enable = true;
     networkmanager.enable = true;
-    resolvconf.useLocalResolver = false;
+    resolvconf.useLocalResolver = true;
   };
 
   security = {
