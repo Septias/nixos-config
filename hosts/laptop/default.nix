@@ -6,6 +6,10 @@
     networkmanager.wifi.powersave = true;
     hostName = "nixos-laptop";
   };
+  programs.captive-browser = {
+    enable = true;
+    interface = "wlp9s0f0";
+  };
   powerManagement = {
     enable = true;
     powertop.enable = true;
