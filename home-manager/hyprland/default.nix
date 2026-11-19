@@ -70,6 +70,7 @@
         hl.bind("SUPER + ALT + d", hl.dsp.window.move({ monitor = "+1" }))
         hl.bind("SUPER + ALT + y", hl.dsp.exec_cmd("nu ${./toggle_dark.nu}"))
         hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty /home/septias/coding"))
+        hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("kitty --class kitty-tile /home/septias/coding"))
         hl.bind("SUPER + i", hl.dsp.exec_cmd("${screenshot}/bin/screenshot"))
         hl.bind("SUPER + l", hl.dsp.exec_cmd("hyprlock"))
         hl.bind("SUPER + l", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl pause"))
@@ -126,7 +127,7 @@
 
         hl.window_rule({
           match = {
-              class = "negative:(?i).*anki.*",
+              class = "negative:(?i).*(anki|nautilus|kitty-tile).*",
               float = false,
           },
           workspace = "empty",
@@ -202,14 +203,15 @@
 
         hl.window_rule({
           match = {
-              class = "^(kitty)$",
+              class = "^(kitty|kitty-tile)$",
           },
           suppress_event = "maximize",
         })
 
         hl.window_rule({
           match = {
-              title = "^(Mozilla Thunderbird)$",
+              class = "(?i)^(thunderbird|org\\.mozilla\\.thunderbird)$",
+              title = "negative:^(Calendar Reminders)$",
           },
           workspace = "special:email",
         })

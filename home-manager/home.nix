@@ -49,7 +49,6 @@
     sqlitebrowser
     gthumb
     loupe
-    zoom-us
     vlc
     anki
     firefox
