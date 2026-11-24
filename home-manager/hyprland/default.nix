@@ -103,8 +103,8 @@
         hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl prev"), { locked = true, repeating = true })
         hl.bind("SUPER + ALT + n", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl next"), { locked = true, repeating = true })
         hl.bind("SUPER + ALT + s", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl play-pause"), { locked = true, repeating = true })
-        hl.bind("Alt_L", function() hl.config({ input = { sensitivity = -0.4 } }) end, { transparent = true, non_consuming = true, ignore_mods = true })
-        hl.bind("Alt_L", function() hl.config({ input = { sensitivity = 1.3 } }) end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+        hl.bind("Super_L", function() hl.config({ input = { sensitivity = -0.4 } }) end, { transparent = true, non_consuming = true, ignore_mods = true })
+        hl.bind("Super_L", function() hl.config({ input = { sensitivity = 1.3 } }) end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
         hl.bind("ALT + mouse:272", hl.dsp.window.drag())
         hl.bind("ALT + mouse:273", hl.dsp.window.resize())
         hl.gesture({
@@ -121,9 +121,23 @@
         })
 
         hl.monitor({
+          output = "eDP-1",
+          mode = "preferred",
+          position = "0x0",
+          scale = "1",
+        })
+
+        hl.monitor({
           output = "",
           mode = "preferred",
           position = "auto-right",
+          scale = "1",
+        })
+
+        hl.monitor({
+          output = "desc:Lenovo Group Limited L27qe UTP03FPH",
+          mode = "preferred",
+          position = "auto-center-up",
           scale = "1",
         })
 
