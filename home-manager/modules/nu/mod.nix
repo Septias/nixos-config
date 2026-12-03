@@ -7,6 +7,10 @@
     enable = true;
     enableNushellIntegration = true;
   };
+  programs.nix-your-shell = {
+    enable = true;
+    enableNushellIntegration = true;
+  };
   programs.nushell = {
     enable = true;
     configFile.source = ./config.nu;
@@ -19,7 +23,6 @@
       $env.CACHIX_AUTH_TOKEN = (open ${config.sops.secrets.cachix.path} | str trim)
       $env.OPENROUTER_API_KEY = (open ${config.sops.secrets.openrouter.path} | str trim)
       $env.OPENAI_API_KEY = (open ${config.sops.secrets.openai.path} | str trim)
-      source ${pkgs.nix-your-shell.generate-config "nu"}
     '';
     shellAliases = {
       nd = "nix develop";

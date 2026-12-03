@@ -9,7 +9,6 @@
     overlays = [
       outputs.overlays.unstable-packages
       outputs.overlays.additions
-      inputs.nix-your-shell.overlays.default
       inputs.nix4vscode.overlays.forVscode
     ];
     config = {
