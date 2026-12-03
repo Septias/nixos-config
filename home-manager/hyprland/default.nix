@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   imports = [
     ./hypridle.nix
     ./hyprpaper.nix
@@ -11,16 +15,16 @@
     screenshot = with pkgs; (writeShellScriptBin "screenshot" ''
       ${grim}/bin/grim -g "$(${slurp}/bin/slurp)" - | wl-copy
     '');
-    autostart = pkgs.writeShellScriptBin "autostart" ''
-      ${pkgs.hyprdim}/bin/hyprdim
-    '';
   in {
     package = pkgs.unstable.hyprland;
+    portalPackage = null;
     enable = true;
     systemd.enable = true;
     xwayland.enable = true;
     configType = "lua";
     extraConfig = ''
+        hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/gcr/ssh")
+
         hl.curve("pace", { type = "bezier", points = { { 0.46, 1 }, { 0.29, 0.99 } } })
         hl.curve("overshot", { type = "bezier", points = { { 0.13, 0.99 }, { 0.29, 1.1 } } })
         hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
@@ -69,11 +73,10 @@
         hl.bind("SUPER + y", hl.dsp.workspace.toggle_special("email"))
         hl.bind("SUPER + ALT + d", hl.dsp.window.move({ monitor = "+1" }))
         hl.bind("SUPER + ALT + y", hl.dsp.exec_cmd("nu ${./toggle_dark.nu}"))
-        hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty /home/septias/coding"))
-        hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("kitty --class kitty-tile /home/septias/coding"))
+        hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty ${config.home.homeDirectory}/coding"))
+        hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("kitty --class kitty-tile ${config.home.homeDirectory}/coding"))
         hl.bind("SUPER + i", hl.dsp.exec_cmd("${screenshot}/bin/screenshot"))
-        hl.bind("SUPER + l", hl.dsp.exec_cmd("hyprlock"))
-        hl.bind("SUPER + l", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl pause"))
+        hl.bind("SUPER + l", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl pause; loginctl lock-session"))
         hl.bind("SUPER + ALT + p", hl.dsp.exec_cmd("${pkgs.hyprpicker}/bin/hyprpicker | wl-copy"))
         hl.bind("SUPER + SHIFT + s", hl.dsp.exec_cmd("google-chrome-stable"))
         hl.bind("SUPER + space", hl.dsp.exec_cmd("anyrun"))
@@ -89,11 +92,16 @@
         hl.bind("SUPER + z", hl.dsp.focus({ last = true }))
         hl.bind("SUPER + ALT + t", hl.dsp.window.move({ workspace = "+1" }))
         hl.bind("SUPER + ALT + r", hl.dsp.window.move({ workspace = -1 }))
-        hl.bind("SUPER + ALT + b", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * -10 / 100), y = 0, relative = true })) end)
-        hl.bind("SUPER + ALT + m", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * 10 / 100), y = 0, relative = true })) end)
+        local function resize_width(percent)
+          return function()
+            local w = hl.get_active_window()
+            if not w then return end
+            hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * percent / 100), y = 0, relative = true }))
+          end
+        end
+        hl.bind("SUPER + ALT + b", resize_width(-10))
+        hl.bind("SUPER + ALT + m", resize_width(10))
         hl.bind("SUPER + SHIFT + o", hl.dsp.window.move({ workspace = "special:obsidian" }))
-        hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("${pkgs.brightnessctl}/bin/brightnessctl set +10%"), { locked = true, repeating = true })
-        hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("${pkgs.brightnessctl}/bin/brightnessctl set 10%-"), { locked = true, repeating = true })
         hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("${pkgs.pamixer}/bin/pamixer -i 5"), { locked = true, repeating = true })
         hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("${pkgs.pamixer}/bin/pamixer -d 5"), { locked = true, repeating = true })
         hl.bind("XF86AudioMute", hl.dsp.exec_cmd("${pkgs.pamixer}/bin/pamixer -t"), { locked = true, repeating = true })
@@ -105,11 +113,6 @@
         hl.bind("SUPER + ALT + s", hl.dsp.exec_cmd("${pkgs.playerctl}/bin/playerctl play-pause"), { locked = true, repeating = true })
         hl.bind("ALT + mouse:272", hl.dsp.window.drag())
         hl.bind("ALT + mouse:273", hl.dsp.window.resize())
-        hl.gesture({
-          fingers = 3,
-          direction = "horizontal",
-          action = "workspace",
-        })
 
         hl.monitor({
           output = "DP-6",
@@ -173,15 +176,7 @@
 
         hl.window_rule({
           match = {
-              title = "Age of Empires",
-          },
-          immediate = true,
-          workspace = "aoe",
-        })
-
-        hl.window_rule({
-          match = {
-              title = "Age of Empires*",
+              title = "^Age of Empires",
           },
           immediate = true,
           workspace = "aoe",
@@ -285,10 +280,6 @@
           binds = {
               hide_special_on_workspace_change = true,
           },
-          debug = {
-              damage_tracking = 2,
-              disable_logs = false,
-          },
           decoration = {
               dim_inactive = true,
               dim_strength = 0.200000,
@@ -319,7 +310,7 @@
           input = {
               touchpad = {
                   disable_while_typing = true,
-                  natural_scroll = 1,
+                  natural_scroll = true,
               },
               accel_profile = "flat",
               follow_mouse = 1,
@@ -333,7 +324,7 @@
           misc = {
               animate_manual_resizes = true,
               animate_mouse_windowdragging = true,
-              font_family = "JetBrainsMono Nerd Font",
+              font_family = "JetBrains Mono",
               key_press_enables_dpms = true,
               mouse_move_enables_dpms = true,
               vrr = 0,
@@ -342,12 +333,6 @@
               direct_scanout = 2,
           },
         })
-
-        hl.on("hyprland.start", function()
-          hl.exec_cmd("${autostart}/bin/autostart")
-          hl.exec_cmd("obsidian", { workspace = "special obsidian silent" })
-          hl.exec_cmd("thunderbird", { workspace = "special email silent" })
-      end)
     '';
   };
 }

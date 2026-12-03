@@ -1,7 +1,10 @@
-{lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   imports = [./hardware-configuration.nix];
 
-  boot.kernelParams = ["usbcore.autosuspend=-1"];
   networking = {
     networkmanager.wifi.powersave = true;
     hostName = "nixos-laptop";
@@ -10,19 +13,12 @@
     enable = true;
     interface = "wlp9s0f0";
   };
-  powerManagement = {
-    enable = true;
-    powertop.enable = true;
-  };
+  environment.systemPackages = [config.boot.kernelPackages.cpupower];
   services = {
     fprintd.enable = lib.mkForce false;
     touchegg.enable = true;
     upower.enable = true;
     thermald.enable = true;
-    logind.settings.Login.HandleLidSwitch = "suspend";
-    udev.extraRules = ''
-      SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c09d", TEST=="power/control", ATTR{power/control}="on"
-    '';
     tlp = {
       enable = true;
       settings = {

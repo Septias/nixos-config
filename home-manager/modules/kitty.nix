@@ -18,7 +18,7 @@
       "ctrl+q" = "close_window";
       "ctrl+t" = "launch --type=tab --cwd=current";
       "ctrl+shift+t" = "launch --type=os-window --cwd=current";
-      "ctrl+e" = "clone-in-kitty --cwd=current --type=overlay  hx .";
+      "ctrl+e" = "launch --type=overlay --cwd=current hx .";
       "ctrl+l" = "launch --type=overlay --cwd=current lazygit";
       "ctrl+shift+e" = "combine : launch --type=background --hold=no --copy-env --cwd=current codium .: close_window";
       "ctrl+shift+f" = "launch --stdin-source=@screen_scrollback --type=overlay hx";

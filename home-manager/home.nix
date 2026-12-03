@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -63,7 +64,6 @@
     ## Tooling
     # wev # input viewer
     scc # loc counter
-    powertop # TUI power usage analysis
     btop # TUI resource monitor
     fzf # Fuzzy finder
     sl # Funny train
@@ -80,24 +80,29 @@
     gnome-font-viewer
     gh
 
-    linuxPackages.cpupower
-
     ## langs
     # (agda.withPackages [agdaPacages.standard-library])
 
     ## Utils
     wl-clipboard
+    (writeShellScriptBin "nix-clean" ''
+      set -e
+      age="''${1:-3}"
+      home-manager expire-generations "-$age days"
+      nix profile wipe-history --older-than "''${age}d"
+      sudo nix-collect-garbage --delete-older-than "''${age}d"
+    '')
 
     ## Custom
-    inputs.dc-times.packages.x86_64-linux.dc-times
-    inputs.reddit-wallpapers.packages.x86_64-linux.reddit-wallpapers
+    inputs.dc-times.packages.${pkgs.stdenv.hostPlatform.system}.dc-times
+    inputs.reddit-wallpapers.packages.${pkgs.stdenv.hostPlatform.system}.reddit-wallpapers
   ];
 
   xdg = {
     enable = true;
     portal = {
-      enable = true;
-      extraPortals = [pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome];
+      enable = lib.mkForce true;
+      extraPortals = [pkgs.unstable.xdg-desktop-portal-hyprland pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome];
       config.common = {
         default = ["hyprland" "gtk" "gnome"];
         "org.freedesktop.impl.portal.Settings" = "gnome";
@@ -128,8 +133,8 @@
         '';
       };
       config = {
-        papers_folder_path = "/home/septias/life/Areas/Studium/Masterproject/Paper";
-        shared_database_path = "/home/septias/life/Ressources/shared.db";
+        papers_folder_path = "${config.home.homeDirectory}/life/Areas/Studium/Masterproject/Paper";
+        shared_database_path = "${config.home.homeDirectory}/life/Ressources/shared.db";
         highlight_color_e = "#338C0C";
         highlight_color_w = "#eef21f";
         should_highlight_unselected_search = "1";
@@ -207,7 +212,7 @@
   gtk.enable = true;
 
   sops = {
-    age.keyFile = "/home/septias/.config/sops/age/keys.txt";
+    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
     defaultSopsFile = ./secrets/secret.yaml;
     secrets.copilot = {};
     secrets.openai = {};
@@ -215,30 +220,36 @@
     secrets.openrouter = {};
   };
   services = {
-    activitywatch.enable = true;
+    activitywatch = {
+      enable = true;
+      watchers.aw-watcher-window-wayland.package = pkgs.aw-watcher-window-wayland;
+    };
     mpris-proxy.enable = true;
+    home-manager.autoExpire = {
+      enable = true;
+      timestamp = "-14 days";
+      frequency = "daily";
+      store = {
+        cleanup = true;
+        options = "--delete-older-than 14d";
+      };
+    };
     udiskie.enable = true; # automount usb
   };
 
-  systemd = {
-    user.services.activitywatch-watcher-window-hyprland = {
+  systemd.user = {
+    services.activitywatch-watcher-aw-watcher-window-wayland = {
       Unit = {
-        Description = "ActivityWatch watcher 'aw-watcher-window-hyprland'";
-        After = [
-          "graphical-session.target"
-          "activitywatch.service"
-        ];
-        BindsTo = ["activitywatch.target"];
+        After = ["graphical-session.target"];
         ConditionEnvironment = "WAYLAND_DISPLAY";
       };
       Service = {
-        ExecStart = lib.getExe pkgs.aw-watcher-window-wayland;
+        Restart = "on-failure";
+        RestartSec = 2;
       };
-      Install = {
-        WantedBy = ["activitywatch.target" "graphical-session.target"];
-      };
+      Install.WantedBy = ["graphical-session.target"];
     };
-    user.startServices = "sd-switch";
+    startServices = "sd-switch";
   };
 
   home.file.".XCompose".source = ./Xcompose;

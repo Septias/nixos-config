@@ -16,10 +16,6 @@
         }
       ];
 
-      auth = {
-        "fingerprint:enabled" = true;
-      };
-
       input-field = [
         {
           size = "200, 50";

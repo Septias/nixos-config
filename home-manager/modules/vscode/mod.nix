@@ -1,4 +1,8 @@
-{pkgs, ...}: let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   userSettings = {
     git = {
       autofetch = true;
@@ -93,7 +97,7 @@
     "github.copilot"
     "gitHub.copilot-chat"
     "eamodio.gitlens"
-    "bbenoist.nix"
+    "jnoortheen.nix-ide"
     "beardedbear.beardedtheme"
     "anthropic.claude-code"
   ];
@@ -106,17 +110,15 @@ in {
     profiles = {
       vue = {
         inherit keybindings;
-        userSettings =
-          userSettings
-          // {
-            editor = {
-              gotoLocation.multipleDefinitions = "goto";
-              codeActionsOnSave = {
-                source.fixAll.eslint = "explicit";
-              };
+        userSettings = lib.recursiveUpdate userSettings {
+          editor = {
+            gotoLocation.multipleDefinitions = "goto";
+            codeActionsOnSave = {
+              source.fixAll.eslint = "explicit";
             };
-            "editor.formatOnSave" = false;
+            formatOnSave = false;
           };
+        };
         languageSnippets = {
           vue = {
             script = {
@@ -195,8 +197,7 @@ in {
       agda = {
         inherit keybindings;
         userSettings =
-          userSettings
-          // {
+          lib.recursiveUpdate userSettings {
             agdaMode.connection = {
               downloadPolicy = "No, and don't ask again";
               paths = [

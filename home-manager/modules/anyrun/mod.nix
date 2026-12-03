@@ -1,8 +1,4 @@
-{
-  inputs,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   programs.anyrun = {
     enable = true;
     package = pkgs.unstable.anyrun;

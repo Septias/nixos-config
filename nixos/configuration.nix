@@ -83,11 +83,6 @@
 
     # update firmeware
     fwupd.enable = true;
-    printing = {
-      enable = true;
-      drivers = [pkgs.hplip];
-      openFirewall = true;
-    };
 
     # local network communication
     avahi = {
@@ -96,17 +91,23 @@
       openFirewall = true;
     };
 
-    openssh.enable = true;
+    openssh = {
+      enable = true;
+      settings = {
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        PermitRootLogin = "no";
+      };
+    };
     blocky = {
       # https://github.com/0xERR0R/blocky/blob/main/docs/config.yml
       enable = true;
       settings = {
         upstreams.groups = {
-          default = ["1.1.1.1" "8.8.8.8" "https://dns.digitale-gesellschaft.ch/dns-query" "tcp-tls:fdns1.dismail.de:853"];
+          default = ["https://one.one.one.one/dns-query" "https://dns.quad9.net/dns-query" "https://dns.digitale-gesellschaft.ch/dns-query" "tcp-tls:fdns1.dismail.de:853"];
         };
         ports = {
           http = 4000;
-          https = 443;
         };
         bootstrapDns = [
           {
@@ -116,10 +117,6 @@
           {
             upstream = "https://dns.quad9.net/dns-query";
             ips = ["9.9.9.9" "149.112.112.112"];
-          }
-          {
-            upstream = "tcp-tls:dns.example.com";
-            ips = ["123.123.123.123"];
           }
         ];
         blocking = {
@@ -180,26 +177,12 @@
       enable = true;
       enable32Bit = true;
     };
-
-    printers = {
-      ensurePrinters = [
-        {
-          name = "Officejet-4620";
-          location = "Home";
-          deviceUri = "dnssd://Officejet%204620%20series%20%5BA6BBCE%5D._pdl-datastream._tcp.local/?uuid=1c852a4d-b800-1f08-abcd-c8cbb8a6bbce";
-          model = "drv:///hp/hpcups.drv/hp-officejet_4620_series.ppd";
-          ppdOptions = {
-            PageSize = "A4";
-          };
-        }
-      ];
-    };
   };
 
   programs = {
     # Gnome password manager
     seahorse.enable = true;
-    steam.enable = true;
+    steam.enable = false;
     hyprland = {
       enable = true;
       package = pkgs.unstable.hyprland;
@@ -225,7 +208,6 @@
       NIXOS_OZONE_WL = "1";
       EDITOR = "hx";
       RUST_LOG = "info";
-      SSH_AUTH_SOCK = "/run/user/1000/gcr/ssh";
     };
 
     systemPackages = with pkgs; [
@@ -250,13 +232,14 @@
     nerd-fonts.symbols-only
     inter-nerdfont
     proggyfonts
-    google-fonts
   ];
   users = {
     users.septias = {
-      hashedPassword = "$6$zG32U5C91iUTFQWl$dgLpq4LN9X9UTUfpVA981QHcmMRArHjXKC5m3BnGX.00UvY3ILh5TysXYlGgXqAdLbv9hLQ84jRZ8tt3TaVv00";
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOyLeWspB/+3SfUaShdFFLeQNLy98vqrnBAiUGXapJU4 septias@nixos-laptop"
+      ];
       isNormalUser = true;
-      extraGroups = ["media" "audio" "video" "networkmanager" "wheel"];
+      extraGroups = ["video" "networkmanager" "wheel"];
     };
     defaultUserShell = pkgs.nushell;
   };

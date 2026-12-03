@@ -1,8 +1,5 @@
-
-$env.config = {
-  show_banner: false
-  # rm.always_trash: true
-};
+$env.config.show_banner = false
+# $env.config.rm.always_trash = true
 
 def --env y [...args] {
 	let tmp = (mktemp -t "yazi-cwd.XXXXXX")
@@ -12,10 +9,6 @@ def --env y [...args] {
 		cd $cwd
 	}
 	rm -fp $tmp
-}
-
-let carapace_completer = {|spans|
-  carapace $spans.0 nushell ...$spans | from json
 }
 
 # $env.config.shell_integration = {
@@ -28,17 +21,9 @@ let carapace_completer = {|spans|
 #   reset_application_mode : true
 # }
 
-$env.config = {
-  show_banner: false,
-  completions: {
-    case_sensitive: false
-    quick: true           # set to false to prevent auto-selecting completions
-    partial: true         # set to false to prevent partial filling of the prompt
-    algorithm: "fuzzy"
-    external: {
-      enable: true
-      max_results: 100
-      completer: $carapace_completer
-    }
-  }
-}
+$env.config.completions.case_sensitive = false
+$env.config.completions.quick = true      # set to false to prevent auto-selecting completions
+$env.config.completions.partial = true    # set to false to prevent partial filling of the prompt
+$env.config.completions.algorithm = "fuzzy"
+$env.config.completions.external.enable = true
+$env.config.completions.external.max_results = 100
